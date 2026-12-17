@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勞報單小工具｜3 分鐘建立勞務報酬單</title>
+<style>
+  :root{
+    --brand:#6d5a4c; --brand-dark:#4f4036; --ink:#313131; --muted:#7a746c; --cream:#f9f9f4; --sand:#eaeae2; --line-green:#3aa655;
+    --line:#d9d6cc; --soft:#f6f5ef; --ok:#2f7d4f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background-color:var(--cream);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M30 0 60 30 30 60 0 30Z' fill='none' stroke='%23eaeae2' stroke-width='1.5'/></svg>");line-height:1.6}
+  header.top{border-bottom:1px solid var(--sand);background:var(--cream);position:sticky;top:0;z-index:5}
+  header.top .in{max-width:1080px;margin:auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header.top img{height:46px;display:block}
+  .logo{font-weight:800;color:var(--brand);font-size:20px;letter-spacing:.5px}
+  .wrap{max-width:1080px;margin:auto;padding:28px 20px 60px}
+  .tag{display:inline-block;background:var(--sand);color:var(--brand-dark);font-size:12px;font-weight:600;padding:2px 10px;border-radius:6px}
+  .hero{border-left:4px solid var(--brand);padding-left:16px;margin-bottom:6px}
+  .eng{font-family:Montserrat,"Noto Sans TC",sans-serif;font-weight:800;font-size:46px;line-height:1.05;letter-spacing:1px;color:transparent;-webkit-text-stroke:1.2px #b9afa4;margin-top:8px}
+  h1{margin:2px 0 8px;font-size:30px;letter-spacing:1px}
+  .lead{color:var(--muted);max-width:820px;margin:0 0 22px}
+  .card{background:#fff;border:1px solid var(--sand);border-radius:12px;box-shadow:0 2px 14px rgba(80,60,40,.07);overflow:hidden}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--sand)}
+  .toolbar .l,.toolbar .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .linkbtn{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:6px 8px}
+  .linkbtn:hover{text-decoration:underline}
+  .btn{font:inherit;font-weight:600;border-radius:6px;padding:9px 22px;cursor:pointer;border:1px solid var(--brand);background:#fff;color:var(--brand)}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn:hover{filter:brightness(.95)}
+  .paper-scroll{padding:20px;overflow-x:auto}
+  table.paper{width:100%;min-width:760px;border-collapse:collapse;border:1.5px solid #333;background:#fff}
+  table.paper td,table.paper th{border:1px solid #333;padding:8px 10px;vertical-align:middle}
+  table.paper .cap{background:#fff;font-weight:600;text-align:center;width:112px;font-size:14px}
+  table.paper .title{font-size:20px;font-weight:700;text-align:left;border-bottom:1px solid #333}
+  table.paper .date{text-align:right;font-size:14px;white-space:nowrap}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .row label{font-size:14px;white-space:nowrap}
+  .row label small{display:block;color:var(--muted);font-size:11px;line-height:1.2;white-space:normal}
+  input[type=text],select,textarea{font:inherit;font-size:14px;border:1px solid #c9cedb;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);min-width:0}
+  input[type=text]:focus,select:focus,textarea:focus{outline:2px solid #d3c7ba;border-color:var(--brand)}
+  .w-l{width:300px;max-width:100%} .w-m{width:220px;max-width:100%} .w-s{width:160px;max-width:100%}
+  textarea{width:100%;min-height:80px;resize:vertical}
+  .money{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline}
+  .money .lab{font-size:14px;white-space:nowrap}
+  .money .val{font-weight:700;font-size:15px}
+  .money .hint{font-weight:400;font-size:12px;color:var(--muted);display:block}
+  .net{color:var(--ok)}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-top:4px;cursor:pointer}
+  .imgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .slot{border:1.5px dashed #b9bfd0;border-radius:10px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;padding:8px;background:#fafbfd}
+  .slot:hover{border-color:var(--brand);background:#f6f1ea}
+  .slot b{font-size:14px}
+  .slot small{color:var(--muted);font-size:11px}
+  .slot img{max-width:100%;max-height:150px;object-fit:contain}
+  .slot .x{position:absolute;top:4px;right:6px;border:0;background:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer;color:#c0392b;font-weight:700;box-shadow:0 0 0 1px #ddd}
+  .slotlabel{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .notes{padding:16px 22px;background:var(--soft);border-top:1px solid var(--sand);font-size:13px;color:#5b564f}
+  .notes h4{margin:0 0 6px;font-size:14px;color:var(--ink)}
+  .notes ul{margin:0;padding-left:18px}
+  .rules{margin-top:26px}
+  .rules summary{cursor:pointer;font-weight:700;color:var(--brand-dark)}
+  .rules table{border-collapse:collapse;margin-top:10px;font-size:13px;width:100%}
+  .rules th,.rules td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .rules th{background:var(--soft)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 20px 0;border-top:1px solid var(--sand)}
+  footer p{margin:0 0 20px}
+  .cta{display:flex;margin:0 -20px}
+  .cta a{flex:1;text-align:center;padding:16px 10px;color:#e7e7e7;text-decoration:none;font-size:15px;letter-spacing:2px}
+  .cta .tel{background:var(--brand)} .cta .line{background:var(--line-green);color:#fff}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1}
+  @media(max-width:640px){h1{font-size:24px}.toolbar{padding:12px}}
+
+  /* 列印：只印表單本身 */
+  @media print{
+    @page{margin:12mm}
+    header.top,.hero,.lead,.tag,h1,.toolbar,.notes,.rules,footer,.toast,.slot .x{display:none!important}
+    .wrap{padding:0;max-width:none}
+    body{background:#fff!important}
+    .card{border:0;box-shadow:none}
+    .paper-scroll{padding:0;overflow:visible}
+    table.paper{min-width:0;font-size:12px}
+    input,select,textarea{border:0!important;padding:0!important;background:transparent!important;appearance:none;-webkit-appearance:none;outline:0!important}
+    .slot{border:0;background:#fff}
+    .slot.empty{display:none}
+    .noprint{display:none!important}
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDQ1MC4yNCAxMDEuNDMiPjxkZWZzPjxzdHlsZT4uYzIsLmMze2ZpbGw6IzQwMjIwZjt9LmMye2ZvbnQtZmFtaWx5OidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLHNhbnMtc2VyaWY7Zm9udC1zaXplOjM3cHg7bGV0dGVyLXNwYWNpbmc6LjA5ZW07fS5jM3tmb250LWZhbWlseTpDaW56ZWwsR2VvcmdpYSxzZXJpZjtmb250LXNpemU6MTIuOHB4O30uYzV7ZmlsbDp1cmwoI2cpO3N0cm9rZTojNjgyMzE3O3N0cm9rZS1taXRlcmxpbWl0OjEwO3N0cm9rZS13aWR0aDouMjVweDt9PC9zdHlsZT48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIyMy41MiIgeTE9IjE3LjA2IiB4Mj0iOTQuMDIiIHkyPSI0OS41NiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzc0MmMxNyIvPjxzdG9wIG9mZnNldD0iLjI0IiBzdG9wLWNvbG9yPSIjZmJjOTY2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2RlYmQ5MSIvPjxzdG9wIG9mZnNldD0iLjcyIiBzdG9wLWNvbG9yPSIjYTU2NzM1Ii8+PHN0b3Agb2Zmc2V0PSIuNzgiIHN0b3AtY29sb3I9IiM5NjUwMWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1YjEwMGUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGV4dCBjbGFzcz0iYzIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExNS4xNSA4My43NCkiPuixkOa6kOiomOW4s+Wjq+S6i+WLmeaJgDwvdGV4dD48dGV4dCBjbGFzcz0iYzMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMC4xNCA0OC4wMykiPkZvbmctWXVhbiBhY2NvdW50aW5nICZhbXA7IHRheCBzZXJ2aWNlcyBmaXJtLjwvdGV4dD48cGF0aCBjbGFzcz0iYzUiIGQ9Im0xMjAuNjMsNS45N2gtMTEuNDZsLTE3LjM2LDMxaC05LjUzbDE3LjE4LTMxaC0xMS40NmwtMTcuNSwzMWgtLjAzbC02LjE3LDEwLjMzaC4wMmwtMy41MSw1LjY4LTEwLjY1LTE5LjE4aDEyLjY1bDUuOTUtMTAuMzNoLTI0LjM0bC0zLjk4LTcuMTdoMzIuMzlsNi4xMi0xMC4zM0gxOS4zN2wuNTksMS4wMy0uMDkuMDUsNDkuODcsODcuMThMMTE1LjczLDE0LjM3bDQuOTEtOC40Wm0tMjQuOTksNDEuMjhsLTE5LjM1LDMzLjYxLTQuNDEtNy45NSwxNC42OS0yNS42NWg5LjA3Wm0tMzAuMTQuMDVsMTAuNzEtLjAyLTkuNTYsMTYuMjEtNS4yOC05LjUxLDQuMTMtNi42OVptLTcuODksMTIuNzlsMy4xNy01LjEzLDUuMjksOS41My02LjE4LDEwLjQ4LTUuNDYtOS41NSwzLjE5LTUuMzNabTIuNjEtNi4xM2wtMS4xNiwxLjg3LTEyLjQ3LTIyLjAzaDIuNDRsMTEuMTksMjAuMTZabS0yMC45LTM3LjY2bDMuOTgsNy4xN2gtMi41NmwtNC4wNi03LjE3aDIuNjRabTI1Ljk3LDY4LjEybDYuMDEtMTAuNDksNC40MSw3Ljk1LTUuOTYsMTAuMzUtNC40Ni03LjgxWiIvPjwvc3ZnPg==" alt="豐源記帳士事務所"><span style="color:var(--muted);font-size:13px;text-align:right">免註冊・資料只留在你的瀏覽器</span></div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <span class="tag">豐源記帳士事務所　免註冊小工具</span>
+    <div class="eng">LABOR REPORT</div>
+    <h1>勞報單小工具</h1>
+  </div>
+  <p class="lead">3 分鐘，建立一張勞務報酬單。直接在表格上填寫，系統會依國籍與所得類別，自動算出代扣繳所得稅與二代健保補充保費，完成後可下載 Word 或存成 PDF。</p>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="l">
+        <button class="linkbtn" id="btnSample">匯入勞報單範本</button>
+        <button class="linkbtn" id="btnClear">清除重填</button>
+      </div>
+      <div class="r">
+        <button class="btn" id="btnWord">下載 Word</button>
+        <button class="btn primary" id="btnPdf">下載 PDF</button>
+      </div>
+    </div>
+
+    <div class="paper-scroll">
+    <table class="paper" id="paper">
+      <tr><td colspan="3" class="title" style="border-right:0">勞務報酬單</td><td class="date" style="border-left:0">製表日期：<span id="today"></span></td></tr>
+
+      <tr>
+        <td class="cap" rowspan="2">付款人資訊</td>
+        <td colspan="3"><div class="row"><label>公司名稱：</label><input type="text" id="payerName" class="w-l" placeholder="請輸入公司名稱"></div></td>
+      </tr>
+      <tr><td colspan="3"><div class="row"><label>統一編號：</label><input type="text" id="payerTax" class="w-m" inputmode="numeric" maxlength="8" placeholder="請輸入統一編號"></div></td></tr>
+
+      <tr>
+        <td class="cap" rowspan="4">領款人<br>基本資料</td>
+        <td colspan="3"><div class="row"><label>姓名：</label><input type="text" id="payeeName" class="w-m" placeholder="請輸入領款人姓名"></div></td>
+      </tr>
+      <tr>
+        <td colspan="2"><div class="row"><label>身分證字號<small>(外國籍請填居留證號)</small></label><input type="text" id="payeeId" class="w-m" maxlength="10" placeholder="請輸入身分證字號"></div></td>
+        <td><div class="row"><label>聯絡方式：</label><input type="text" id="payeeContact" class="w-m" placeholder="請輸入聯絡方式(信箱, 手機)"></div></td>
+      </tr>
+      <tr><td colspan="3"><div class="row"><label>戶籍地址：</label><input type="text" id="payeeAddr" class="w-l" style="width:100%;max-width:520px" placeholder="請輸入戶籍地址"></div></td></tr>
+      <tr>
+        <td colspan="3"><div class="row"><label>國籍：</label>
+          <select id="nation" class="w-l">
+            <option value="">請選擇國籍</option>
+            <option value="local">本國籍</option>
+            <option value="f183">外國籍(有居留證，在台滿 183 天)</option>
+            <option value="fno">外國籍(有居留證，在台『未』滿 183 天)</option>
+          </select></div></td>
+      </tr>
+
+      <tr>
+        <td class="cap">勞務內容</td>
+        <td colspan="3"><textarea id="content" placeholder="請輸入勞務內容"></textarea></td>
+      </tr>
+
+      <tr>
+        <td class="cap">所得類別</td>
+        <td colspan="3"><div class="row">
+          <select id="cat" class="w-m">
+            <option value="">選擇申報類別</option>
+            <option value="9A">9A 執行業務所得</option>
+            <option value="9B">9B 演講及稿費</option>
+            <option value="50">50 薪資所得</option>
+          </select>
+          <select id="sub" class="w-l" style="display:none"></select>
+        </div></td>
+      </tr>
+
+      <tr>
+        <td class="cap">金額</td>
+        <td colspan="3">
+          <div class="money">
+            <span class="lab">應付總額：</span>
+            <span><input type="text" id="amount" class="w-s" inputmode="numeric" placeholder="請輸入應付總額"> 元</span>
+            <span class="lab">－ 代扣繳所得稅<span class="hint" id="taxRule"></span></span>
+            <span class="val" id="tax">N/A <span class="hint" style="display:inline">（請填寫國籍、所得類別、應付總額後，系統將自動計算）</span></span>
+            <span class="lab">－ 二代健保補充保費<span class="hint" id="nhiRule"></span></span>
+            <span class="val" id="nhi">N/A <span class="hint" style="display:inline">（請填寫國籍、所得類別、應付總額後，系統將自動計算）</span></span>
+            <span class="lab">＝ 應付淨額：</span>
+            <span class="val net" id="net">N/A <span class="hint" style="display:inline;color:var(--muted)">（請填寫國籍、所得類別、應付總額後，系統將自動計算）</span></span>
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td class="cap">領款人<br>身分證件</td>
+        <td colspan="3">
+          <div class="imgs">
+            <div><div class="slotlabel">正面</div><div class="slot empty" data-slot="idFront"></div></div>
+            <div><div class="slotlabel">反面</div><div class="slot empty" data-slot="idBack"></div></div>
+          </div>
+        </td>
+      </tr>
+
+      <tr>
+        <td class="cap">付款方式</td>
+        <td colspan="3"><div class="row">
+          <select id="payMethod" class="w-m">
+            <option value="">請選擇付款方式</option>
+            <option>現金</option>
+            <option>銀行匯款</option>
+            <option>支票</option>
+            <option>行動支付（LINE Pay、街口等）</option>
+            <option>其他</option>
+          </select>
+          <input type="text" id="payNote" class="w-l" placeholder="備註（選填，例如銀行、分行、帳號）">
+        </div></td>
+      </tr>
+
+      <tr>
+        <td class="cap">簽名</td>
+        <td colspan="3">
+          <div class="imgs">
+            <div><div class="slotlabel">領款人</div><div class="slot empty" data-slot="signPayee"></div></div>
+            <div><div class="slotlabel">公司代表</div><div class="slot empty" data-slot="signPayer"></div></div>
+          </div>
+        </td>
+      </tr>
+    </table>
+    </div>
+
+    <div class="notes">
+      <h4>小工具說明</h4>
+      <ul>
+        <li>代扣稅額依 115 年度規定計算。</li>
+        <li>資料只存在你的瀏覽器，重新整理網頁就會消失；本工具不會收集任何勞報單資料與圖片。</li>
+        <li>法規時有異動，請自行確認勞報單內容符合規定。本工具僅提供範本，不提供法律意見。</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="rules">
+    <summary>本工具使用的計算規則（點開查看）</summary>
+    <table>
+      <tr><th>領款人</th><th>所得類別</th><th>代扣繳所得稅</th></tr>
+      <tr><td>本國籍／外國籍滿 183 天（居住者）</td><td>9A 執行業務</td><td>超過 20,010 元，扣 10%</td></tr>
+      <tr><td>本國籍／外國籍滿 183 天（居住者）</td><td>9B 演講及稿費</td><td>超過 20,010 元，扣 10%</td></tr>
+      <tr><td>本國籍／外國籍滿 183 天（居住者）</td><td>50 薪資（兼職）</td><td>起扣點 90,501 元，扣 5%</td></tr>
+      <tr><td>外國籍未滿 183 天（非居住者）</td><td>9A 執行業務</td><td>無論金額多寡，扣 20%</td></tr>
+      <tr><td>外國籍未滿 183 天（非居住者）</td><td>9B 演講及稿費</td><td>每次 5,000 元以下免扣，超過扣 20%</td></tr>
+      <tr><td>外國籍未滿 183 天（非居住者）</td><td>50 薪資</td><td>44,250 元以下扣 6%，超過扣 18%</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--muted)">二代健保補充保費：各類所得給付達 20,000 元（含）即扣 2.11%。所得稅率依《常用各類所得扣繳稅率簡表》（115 年 1 月 1 日起適用）。所得稅無條件捨去，健保四捨五入。<br>居住者的 9A、9B「每月應扣稅額不超過 2,000 元免扣」與非居住者薪資「當月累計達 44,250 元補扣 12%」是同一人整月累計，本工具一次只算一張單，不會累計。</p>
+  </details>
+</main>
+
+<footer>
+  <p>豐源記帳士事務所｜通過國家級考試的財稅簽證<br>本頁為依公開規則製作的勞報單小工具，僅供製作範本使用。</p>
+  <div class="cta"><a class="tel" href="tel:0966-106868">立即來電</a><a class="line" href="https://line.me/R/ti/p/~@800kcaux" target="_blank" rel="noopener">加入好友</a></div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const today = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const todayStr = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+  $('today').textContent = todayStr;
+
+  // ---- 9A 執行業務類別 ----
+  const BIZ = ["[10] 律師","[11] 會計師","[12] 精算師","[13] 地政士","[14] 記帳士","[15] 仲裁人","[16] 民間公證人","[17] 不動產估價師","[18] 受委託代辦國有非公用不動產之承租、續租、過戶及繼承等申請者","[19] 記帳及報稅代理業人","[20] 技師","[21] 建築師","[22] 公共安檢人員","[23] 未具會計師資格，辦理工商登記等業務者","[24] 工匠（工資收入）","[25] 工匠（工料收入）","[26] 引水人","[27] 律師配合政府政策辦理法律扶助案件之收入","[30] 內科醫師","[31] 外科醫師","[32] 小兒科醫師","[33] 婦產科醫師","[34] 眼科醫師","[35] 耳鼻喉科醫師","[36] 牙科醫師","[37] 精神科醫師","[38] 骨科醫師","[39] 其他科別醫師","[40] 助產師（士）","[41] 藥師","[42] 醫事檢驗師（生）","[45] 營養師","[46] 醫療機構醫師經核准前往他醫療機構從事醫療業務且不具僱傭關係者","[47] 獸醫師","[48] 皮膚科醫師","[49] 家庭醫學科醫師","[50] 中醫師","[51] 語言治療師","[52] 人壽保險醫療檢查","[53] 物理治療師","[54] 職能治療師","[55] 心理師","[56] 牙體技術師","[57] 西醫師（配合政府政策辦理老人、兒童、婦女、中低收入者、身心障礙者及其他特定對象補助計畫之業務收入）","[58] 西醫師（自費疫苗注射收入）","[59] 西醫師（C型肝炎全口服新藥健保給付收入）","[61] 書畫家、版畫家","[62] 命理卜卦","[70] 表演人（演員、歌手、模特兒、節目主持人、舞蹈表演人、相聲表演人、特技表演人、樂器表演人、魔術表演人、其他表演人）","[71] 保險經紀人","[72] 節目製作人","[73] 公益彩券立即型彩券經銷商","[76] 一般經紀人","[90] 其他","[91] 商標代理人","[92] 程式設計師","[93] 專利師及專利代理","[94] 未具律師資格，辦理訴訟代理人業務","[95] 未具建築師資格，辦理建築規劃設計及監造等業務者","[96] 未具地政士資格，辦理土地登記等業務者","[97] 受大陸地區人民委託辦理繼承、公法給付或其他事務者"];
+  const subSel = $('sub');
+  const PUB = ["[99] 自行出版","[98] 非自行出版"];
+  function fillSub(){
+    const cat = $('cat').value;
+    const list = cat==='9A' ? BIZ : cat==='9B' ? PUB : null;
+    if(!list){ subSel.style.display='none'; subSel.innerHTML=''; return; }
+    subSel.style.display='';
+    subSel.innerHTML = `<option value="">${cat==='9A'?'選擇執行業務類別':'選擇稿費類別'}</option>` + list.map(t=>`<option>${t}</option>`).join('');
+  }
+
+  // ---- 計算（依〈常用各類所得扣繳稅率簡表〉115 年）----
+  const NHI_TH = 20000; // 二代健保：給付達 2 萬元（含）即扣 2.11%，各類所得同一標準
+  function calc(){
+    const nation=$('nation').value, cat=$('cat').value, sub=$('sub').value;
+    const amt = parseInt(($('amount').value||'').replace(/,/g,''),10);
+    if(!nation || !cat || (cat!=='50' && !sub) || isNaN(amt) || amt<0) return null;
+    const nonRes = nation==='fno'; // 非居住者：同一課稅年度居留未滿 183 天
+    let tax=0, taxRule='';
+    if(cat==='50'){
+      if(nonRes){ tax = amt>44250 ? amt*0.18 : amt*0.06; taxRule='超過 44,250 元，代扣繳 18%；44,250 元以下，代扣繳 6%'; }
+      else { tax = amt>=90501 ? amt*0.05 : 0; taxRule='起扣點 90,501 元，代扣繳 5%'; }
+    } else if(cat==='9A'){
+      if(nonRes){ tax = amt*0.2; taxRule='非居住者，無論金額多寡，代扣繳 20%'; }
+      else { tax = amt>=20010 ? amt*0.1 : 0; taxRule='超過 20,010 元，代扣繳 10%（每月應扣稅額不超過 2,000 元免扣）'; }
+    } else { // 9B
+      if(nonRes){ tax = amt>5000 ? amt*0.2 : 0; taxRule='每次 5,000 元以下免扣（仍需報稅），超過 5,000 元代扣繳 20%'; }
+      else { tax = amt>=20010 ? amt*0.1 : 0; taxRule='超過 20,010 元，代扣繳 10%（每月應扣稅額不超過 2,000 元免扣）'; }
+    }
+    tax = Math.floor(Math.round(tax*1e6)/1e6); // 所得稅：無條件捨去（先去除浮點誤差）
+    const nhi = amt>=NHI_TH ? Math.round(amt*0.0211) : 0;
+    const nhiRule = `達 ${NHI_TH.toLocaleString()} 元（含），代扣繳 2.11%`;
+    return {amt,tax,nhi,net:amt-tax-nhi,taxRule,nhiRule};
+  }
+  const fmt = n => n.toLocaleString('en-US');
+  const NA = '<span class="hint" style="display:inline">（請填寫國籍、所得類別、應付總額後，系統將自動計算）</span>';
+  function render(){
+    const r = calc();
+    if(!r){
+      $('tax').innerHTML='N/A '+NA; $('nhi').innerHTML='N/A '+NA; $('net').innerHTML='N/A '+NA;
+      $('taxRule').textContent=''; $('nhiRule').textContent=''; return;
+    }
+    $('tax').textContent = fmt(r.tax)+' 元';
+    $('nhi').textContent = fmt(r.nhi)+' 元';
+    $('net').textContent = fmt(r.net)+' 元';
+    $('taxRule').textContent = '('+r.taxRule+')';
+    $('nhiRule').textContent = '('+r.nhiRule+')';
+  }
+
+  $('amount').addEventListener('input',e=>{
+    const d=e.target.value.replace(/\D/g,'');
+    e.target.value = d ? parseInt(d,10).toLocaleString('en-US') : '';
+    render();
+  });
+  ['nation','sub'].forEach(id=>$(id).addEventListener('change',render));
+  $('cat').addEventListener('change',()=>{fillSub();render();});
+
+  // ---- 圖片欄位 ----
+  const images = {idFront:null,idBack:null,signPayee:null,signPayer:null};
+  function drawSlot(el){
+    const k = el.dataset.slot, src = images[k];
+    el.classList.toggle('empty',!src);
+    el.innerHTML = src
+      ? `<img src="${src}" alt=""><button class="x noprint" title="移除">×</button>`
+      : `<b>點此插入圖片</b><small>寬:長 = 2:1 的圖片比例最佳</small>`;
+  }
+  const picker = document.createElement('input'); picker.type='file'; picker.accept='image/*';
+  let pickKey=null;
+  picker.addEventListener('change',()=>{
+    const f=picker.files[0]; if(!f||!pickKey) return;
+    const rd=new FileReader();
+    rd.onload=()=>{images[pickKey]=rd.result;refreshSlots();};
+    rd.readAsDataURL(f); picker.value='';
+  });
+  function refreshSlots(){document.querySelectorAll('.slot').forEach(drawSlot);}
+  document.querySelectorAll('.slot').forEach(el=>{
+    el.addEventListener('click',e=>{
+      if(e.target.classList.contains('x')){images[el.dataset.slot]=null;drawSlot(el);return;}
+      pickKey=el.dataset.slot; picker.click();
+    });
+  });
+  refreshSlots();
+
+  // ---- 清除／範本 ----
+  const textIds=['payNote','payerName','payerTax','payeeName','payeeId','payeeContact','payeeAddr','content','payMethod','amount'];
+  function clearAll(){
+    textIds.forEach(id=>$(id).value='');$('payMethod').selectedIndex=0;
+    $('nation').value='';$('cat').value='';fillSub();
+    Object.keys(images).forEach(k=>images[k]=null);refreshSlots();render();
+  }
+  $('btnClear').addEventListener('click',()=>{ if(confirm('確定要清除全部內容重新填寫嗎？')){clearAll();toast('已清除');} });
+  $('btnSample').addEventListener('click',()=>{
+    clearAll();
+    const v={payerName:'範例股份有限公司',payerTax:'12345678',
+      payeeName:'王小明',payeeId:'A123456789',payeeContact:'xiaoming@example.com, 0922-333-444',
+      payeeAddr:'台北市中正區範例路 100 號 5 樓',content:'官網改版設計與前端切版（2026 年 11 月專案）',
+      payMethod:'銀行匯款',payNote:'範例銀行 000 範例分行，帳號 000-00-000000-0'};
+    Object.entries(v).forEach(([k,val])=>$(k).value=val);
+    $('nation').value='local';$('cat').value='9A';fillSub();
+    $('sub').value='[92] 程式設計師';
+    $('amount').value='50,000';render();
+    toast('已匯入範本，這些都是假資料');
+  });
+
+  // ---- 下載 PDF（用瀏覽器的列印 → 另存 PDF）----
+  $('btnPdf').addEventListener('click',()=>{
+    toast('接下來選擇「另存為 PDF」即可');
+    setTimeout(()=>window.print(),400);
+  });
+
+  // ---- 下載 Word（HTML 格式的 .doc，Word 可直接開啟）----
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\n/g,'<br>');
+  const nationText = {local:'本國籍',f183:'外國籍（有居留證，在台滿 183 天）',fno:'外國籍（有居留證，在台未滿 183 天）'};
+  const catText = {'9A':'9A 執行業務所得','9B':'9B 演講及稿費','50':'50 薪資所得'};
+  function img(k){return images[k]?`<img src="${images[k]}" style="max-width:230px;max-height:130px">`:'&nbsp;';}
+  function wordHtml(){
+    const r=calc();
+    const cat = ($('cat').value? catText[$('cat').value]:'') + ($('sub').value?'　'+$('sub').value:'');
+    const td='style="border:1px solid #000;padding:6px 8px;vertical-align:top"';
+    const cp='style="border:1px solid #000;padding:6px 8px;background:#f2f2f2;width:90px;text-align:center"';
+    return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>勞務報酬單</title>
+<style>body{font-family:"Microsoft JhengHei",sans-serif;font-size:11pt}table{border-collapse:collapse;width:100%}</style></head><body>
+<table>
+<tr><td colspan="2" ${td}><b style="font-size:16pt">勞務報酬單</b></td><td ${td} align="right">製表日期：${todayStr}</td></tr>
+<tr><td ${cp} rowspan="2">付款人資訊</td><td colspan="2" ${td}>公司名稱：${esc($('payerName').value)}</td></tr>
+<tr><td colspan="2" ${td}>統一編號：${esc($('payerTax').value)}</td></tr>
+<tr><td ${cp} rowspan="4">領款人<br>基本資料</td><td colspan="2" ${td}>姓名：${esc($('payeeName').value)}</td></tr>
+<tr><td ${td}>身分證字號（外國籍請填居留證號）：${esc($('payeeId').value)}</td><td ${td}>聯絡方式：${esc($('payeeContact').value)}</td></tr>
+<tr><td colspan="2" ${td}>戶籍地址：${esc($('payeeAddr').value)}</td></tr>
+<tr><td colspan="2" ${td}>國籍：${esc(nationText[$('nation').value]||'')}</td></tr>
+<tr><td ${cp}>勞務內容</td><td colspan="2" ${td}>${esc($('content').value)}</td></tr>
+<tr><td ${cp}>所得類別</td><td colspan="2" ${td}>${esc(cat)}</td></tr>
+<tr><td ${cp}>金額</td><td colspan="2" ${td}>
+ 應付總額：${r?fmt(r.amt):esc($('amount').value)} 元<br>
+ － 代扣繳所得稅：${r?fmt(r.tax)+' 元':'N/A'}<br>
+ － 二代健保補充保費：${r?fmt(r.nhi)+' 元':'N/A'}<br>
+ <b>＝ 應付淨額：${r?fmt(r.net)+' 元':'N/A'}</b></td></tr>
+<tr><td ${cp}>領款人<br>身分證件</td><td ${td}>正面<br>${img('idFront')}</td><td ${td}>反面<br>${img('idBack')}</td></tr>
+<tr><td ${cp}>付款方式</td><td colspan="2" ${td}>${esc($('payMethod').value)}${$('payNote').value?'（'+esc($('payNote').value)+'）':''}</td></tr>
+<tr><td ${cp}>簽名</td><td ${td}>領款人<br>${img('signPayee')}</td><td ${td}>公司代表<br>${img('signPayer')}</td></tr>
+</table></body></html>`;
+  }
+  $('btnWord').addEventListener('click',()=>{
+    const blob=new Blob(['﻿',wordHtml()],{type:'application/msword'});
+    const a=document.createElement('a');
+    const who=($('payeeName').value||'').trim();
+    a.href=URL.createObjectURL(blob);
+    a.download=`勞務報酬單_${who?who+'_':''}${todayStr}.doc`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast('已下載 Word 檔');
+  });
+
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+  render();
+})();
+</script>
+</body>
+</html>
